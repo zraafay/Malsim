@@ -1,0 +1,31 @@
+# MalwareType,MalwareName,Signature,C2Address,PayloadName,PayloadType,PayloadSizeKB,EvasionTechnique,EvasionLevel,TypeParam1,TypeParam2,TypeParam3
+# TypeParam mapping per malware type:
+#   Virus      → TypeParam1=ScanPaths(;sep)        TypeParam2=PropagatePaths(;sep)   TypeParam3=(unused)
+#   Worm       → TypeParam1=ScanSubnet              TypeParam2=TargetServices(;sep)   TypeParam3=ExploitName
+#   NetworkWorm→ TypeParam1=ScanSubnet              TypeParam2=TargetProtocol(;sep)   TypeParam3=TargetPorts(;sep)
+#   Ransomware → TypeParam1=TargetExtensions(;sep)  TypeParam2=EncryptionAlgo         TypeParam3=ExploitName
+#   Trojan     → TypeParam1=DisguiseName            TypeParam2=(unused)               TypeParam3=(unused)
+#   RAT        → TypeParam1=DisguiseName            TypeParam2=C2Channel              TypeParam3=BackdoorPort(int)
+#   Auto       → MalwareType inferred from name + payload type + C2 address (no explicit type needed)
+Virus,ILOVEYOU,5d41402abc4b2a76b9719d911017c592,c2.darknet.onion:4443,FileCorruptor,Overwrite,42.5,Polymorphic Code,7,/usr/bin;/usr/local/bin;C:\Windows\System32,/media;/mnt;C:\Users\Public,
+Virus,Melissa,e99a18c428cb38d5f260853678922e03,mail-relay.shadow.net:8080,MacroInfector,Macro,18.2,Metamorphic Engine,6,/usr/bin;/tmp;/home;C:\Users,/media;/mnt;C:\Users,
+Ransomware,WannaCry,d8578edf8458ce06fbc5bb76a58c5ca4,wanna-c2.ransom.ru:9001,AES256Encryptor,Encryptor,128.0,Kill Switch Bypass,9,.doc;.xls;.pdf;.jpg;.sql;.bak;.zip,AES-128-CBC+RSA-2048,EternalBlue/MS17-010
+Ransomware,Petya,67b176705b46206614219f47a05aee7e,petya-master.darkops.io:6666,MBREncryptor,Bootlocker,256.0,Process Hollowing,8,.doc;.xlsx;.pst;.ost;.msg;.xls;.ppt,AES-256+RSA-4096,EternalRomance/MS17-010
+Worm,Conficker,b14a7b8059d9c055954c92674ce60032,conficker-sinkhole.net:443,NetworkSpreader,Propagator,64.0,Domain Generation,8,192.168.0.0/16,SMB;RPC;DCOM,MS08-067
+Worm,Slammer,5f4dcc3b5aa765d61d8327deb882cf99,null,UDPFlooder,DDoS,1.5,Fast Flux DNS,5,10.0.0.0/8,MS-SQL;UDP-1434,MS-SQL-2000-Buffer-Overflow
+NetworkWorm,Stuxnet,6cb75f652a9b52798eb6cf2201057c73,stuxnet-relay.gov.il:7777,PLCExploit,SCADA,512.0,Rootkit Integration,10,0.0.0.0/0,TCP;UDP;SCADA,502;20000;102
+NetworkWorm,CodeRed,819b0643d6b89dc9b579fdfc9094f28e,codered-c2.exploit.cn:80,IISExploit,WebShell,32.0,Anti-Debugging,7,0.0.0.0/0,TCP;HTTP,80;8080;443
+Trojan,Zeus,34cc93ece0ba9e3f6f235d4af979b16c,zeus-panel.crimeware.biz:443,CredStealer,Infostealer,96.0,Code Obfuscation,6,FlashInstaller.exe,,
+Trojan,Emotet,c4ca4238a0b923820dcc509a6f75849b,emotet-epoch3.botnet.cc:8443,ModuleLoader,Dropper,78.5,Sandbox Detection,8,OfficeUpdate.exe,,
+RAT,DarkComet,c81e728d9d4c2f636f067f89cc14862c,darkcomet-cc.rat.onion:1604,RemoteShell,Backdoor,45.0,Anti-VM,7,svchost.exe,DNS-over-HTTPS,1604
+RAT,NjRAT,eccbc87e4b5ce2fe28308fd9f2a7baf3,njrat-srv.mena-apt.net:5552,KeylogCapture,Keylogger,22.3,Registry Persistence,5,chrome_update.exe,Encrypted-TCP,5552
+#
+# ── AUTO-CLASSIFICATION DEMO ROWS ──────────────────────────────────────────────────────────
+# MalwareType is "Auto" → type is inferred from name + payload signals (no explicit type given)
+#
+Auto,LockBit3.0,ab12ef34cd56gh78ij90kl12mn34op56,lockbit-panel.onion:8888,FileEncryptor,Encryptor,310.0,Sleep Obfuscation,9
+Auto,AsyncRAT,ff00aabb1122ccdd3344eeff55667788,asyncrat-cc.botnet.net:7777,RemoteShell,Backdoor,28.0,Anti-Sandbox,6
+Auto,Slammer2,deadbeef0102030405060708090a0b0c,null,UDPFlood,DDoS,2.0,Code Packing,4
+Auto,NanoCore,cafebabe11223344aabbccdd55667788,nanocore-panel.rat.onion:4782,KeylogCapture,Keylogger,19.5,Process Injection,7
+Auto,RyukCrypt,1234abcd5678efgh9012ijkl3456mnop,ryuk-operator.darknet.cc:6969,AESPayload,Encryptor,512.0,Anti-Analysis,10
+Auto,StuxnetV2,5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d,scada-relay.gov.internal:7777,PLCShell,SCADA,480.0,Kernel Rootkit,9

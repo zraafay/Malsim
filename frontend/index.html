@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Advanced MalSim – Dynamic Threat Campaign Simulator. A cyber forensics threat intelligence dashboard.">
+    <title>MalSim – Threat Intelligence Dashboard</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💀</text></svg>">
+</head>
+<body>
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <span class="loading-text">Processing...</span>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <div class="app-container">
+        <header class="app-header" id="app-header">
+            <div class="header-left">
+                <pre class="ascii-logo" aria-hidden="true">███╗   ███╗ █████╗ ██╗     ███████╗██╗███╗   ███╗
+████╗ ████║██╔══██╗██║     ██╔════╝██║████╗ ████║
+██╔████╔██║███████║██║     ███████╗██║██╔████╔██║
+██║╚██╔╝██║██╔══██║██║     ╚════██║██║██║╚██╔╝██║
+██║ ╚═╝ ██║██║  ██║███████╗███████║██║██║ ╚═╝ ██║
+╚═╝     ╚═╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝╚═╝     ╚═╝</pre>
+                <div class="header-info">
+                    <h1 id="header-title">Advanced MalSim</h1>
+                    <p class="header-subtitle">Dynamic Threat Campaign Simulator</p>
+                </div>
+            </div>
+            <div class="header-right">
+                <span class="header-badge version">v2.0 — WEB</span>
+                <span class="header-badge disclaimer">⚠ ALL BEHAVIOR SIMULATED</span>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-heading">
+                        <span class="heading-icon">⚡</span> OPERATIONS
+                    </h3>
+                    <button class="sidebar-btn" id="btn-load" onclick="handleLoad()">
+                        <span class="btn-icon">📂</span>
+                        <span class="btn-text">Load Configurations</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button class="sidebar-btn" id="btn-launch" onclick="handleLaunch()">
+                        <span class="btn-icon">💀</span>
+                        <span class="btn-text">Launch Campaign</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button class="sidebar-btn" id="btn-reports" onclick="handleReports()">
+                        <span class="btn-icon">🔬</span>
+                        <span class="btn-text">Forensic Reports</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button class="sidebar-btn" id="btn-compare" onclick="handleCompare()">
+                        <span class="btn-icon">📋</span>
+                        <span class="btn-text">Compare Logs</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                    <button class="sidebar-btn classify-btn" id="btn-classify" onclick="showClassifyPanel()">
+                        <span class="btn-icon">🤖</span>
+                        <span class="btn-text">Auto-Classify</span>
+                        <span class="btn-arrow">→</span>
+                    </button>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-heading">
+                        <span class="heading-icon">◉</span> SYSTEM STATUS
+                    </h3>
+                    <div class="status-item">
+                        <span class="status-dot" id="dot-loaded"></span>
+                        <span class="status-label">Config</span>
+                        <span class="status-value" id="status-loaded">NOT LOADED</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-dot" id="dot-launched"></span>
+                        <span class="status-label">Campaign</span>
+                        <span class="status-value" id="status-launched">STANDBY</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-dot" id="dot-server"></span>
+                        <span class="status-label">Server</span>
+                        <span class="status-value" id="status-server">ONLINE</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3 class="sidebar-heading">
+                        <span class="heading-icon">▲</span> THREAT LEVEL
+                    </h3>
+                    <div class="threat-meter">
+                        <div class="threat-bar" id="threat-bar" style="width: 0%;"></div>
+                    </div>
+                    <div class="threat-labels">
+                        <span class="threat-low">LOW</span>
+                        <span class="threat-value" id="threat-label">N/A</span>
+                        <span class="threat-high">CRIT</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-footer">
+                    <span>OOP Final Project</span>
+                    <span>Cyber Forensics Lab</span>
+                </div>
+            </aside>
+
+            <main class="main-content" id="main-content">
+                <div class="stats-grid" id="stats-grid">
+                    <div class="stat-card" id="card-samples">
+                        <div class="stat-icon">🧬</div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-samples">0</div>
+                            <div class="stat-label">Samples Loaded</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="card-executed">
+                        <div class="stat-icon">⚡</div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-executed">0</div>
+                            <div class="stat-label">Executed</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="card-critical">
+                        <div class="stat-icon">🔴</div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-critical">0</div>
+                            <div class="stat-label">Critical Threats</div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="card-severity">
+                        <div class="stat-icon">📊</div>
+                        <div class="stat-body">
+                            <div class="stat-value" id="stat-severity">0.0</div>
+                            <div class="stat-label">Avg. Severity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terminal-container" id="terminal-container">
+                    <div class="terminal-header">
+                        <div class="terminal-dots">
+                            <span class="dot-btn red"></span>
+                            <span class="dot-btn yellow"></span>
+                            <span class="dot-btn green"></span>
+                        </div>
+                        <span class="terminal-title">MALSIM TERMINAL — localhost:8080</span>
+                        <button class="terminal-clear" id="btn-clear" onclick="clearTerminal()">⌫ Clear</button>
+                    </div>
+                    <div class="terminal-body" id="terminal">
+                        <div class="terminal-line system-line">
+                            <span class="line-prefix">[SYSTEM]</span> MalSim Web Dashboard initialized.
+                        </div>
+                        <div class="terminal-line system-line">
+                            <span class="line-prefix">[SYSTEM]</span> Backend connected on localhost:8080.
+                        </div>
+                        <div class="terminal-line system-line">
+                            <span class="line-prefix">[SYSTEM]</span> Awaiting operator commands...
+                        </div>
+                        <div class="terminal-line cursor-line" id="cursor-line">
+                            <span class="prompt">root@malsim:~$ </span><span class="cursor">█</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="campaign-section" id="campaign-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <span class="heading-icon">🎯</span> CAMPAIGN ROSTER
+                        </h3>
+                        <span class="sample-count" id="sample-count-badge">0 samples</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="campaign-table" id="campaign-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Payload</th>
+                                    <th>Evasion</th>
+                                    <th>Severity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="campaign-tbody">
+                                <tr class="empty-row">
+                                    <td colspan="7" class="empty-cell">
+                                        No samples loaded. Click <strong>Load Configurations</strong> to begin.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- ── Auto-Classify Panel ───────────────────────────── -->
+                <div class="classify-panel" id="classify-panel" style="display:none">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <span class="heading-icon">🤖</span> AUTO-CLASSIFIER
+                        </h3>
+                        <button class="terminal-clear" onclick="document.getElementById('classify-panel').style.display='none'">✕ Close</button>
+                    </div>
+                    <div class="classify-form">
+                        <div class="classify-fields">
+                            <div class="classify-field">
+                                <label for="cls-name">Sample Name <span class="required">*</span></label>
+                                <input id="cls-name" type="text" placeholder="e.g. WannaCry, DarkComet…" autocomplete="off">
+                            </div>
+                            <div class="classify-field">
+                                <label for="cls-payload">Payload Type <span class="optional">(optional)</span></label>
+                                <input id="cls-payload" type="text" placeholder="e.g. Encryptor, Backdoor…">
+                            </div>
+                            <div class="classify-field">
+                                <label for="cls-c2">C2 Address <span class="optional">(optional)</span></label>
+                                <input id="cls-c2" type="text" placeholder="e.g. 192.168.1.1:4444">
+                            </div>
+                        </div>
+                        <button class="classify-run-btn" id="cls-run-btn" onclick="handleClassify()">⚡ Classify</button>
+                    </div>
+                    <div class="classify-result" id="classify-result" style="display:none">
+                        <div class="result-type-row">
+                            <span class="result-label">Predicted Type:</span>
+                            <span class="result-type-badge" id="cls-type-badge">—</span>
+                        </div>
+                        <div class="result-scores" id="cls-scores"></div>
+                        <div class="result-signals" id="cls-signals"></div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script>
+    // ── Auto-Classifier ──────────────────────────────────────────────────────
+    function showClassifyPanel() {
+        const panel = document.getElementById('classify-panel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        if (panel.style.display === 'block') {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            document.getElementById('cls-name').focus();
+        }
+    }
+
+    // Allow Enter key on any input to trigger classify
+    ['cls-name','cls-payload','cls-c2'].forEach(id => {
+        document.getElementById(id).addEventListener('keydown', e => {
+            if (e.key === 'Enter') handleClassify();
+        });
+    });
+
+    async function handleClassify() {
+        const name    = document.getElementById('cls-name').value.trim();
+        const payload = document.getElementById('cls-payload').value.trim();
+        const c2      = document.getElementById('cls-c2').value.trim();
+
+        if (!name) {
+            document.getElementById('cls-name').focus();
+            document.getElementById('cls-name').style.borderColor = '#ff4444';
+            return;
+        }
+        document.getElementById('cls-name').style.borderColor = '';
+
+        const btn = document.getElementById('cls-run-btn');
+        btn.textContent = '⏳ Classifying…';
+        btn.disabled = true;
+
+        try {
+            const params = new URLSearchParams({ name });
+            if (payload) params.set('payload', payload);
+            if (c2)      params.set('c2', c2);
+
+            const res  = await fetch('/api/classify?' + params.toString());
+            const data = await res.json();
+
+            if (!data.success) throw new Error(data.error);
+
+            // Show result section
+            document.getElementById('classify-result').style.display = 'block';
+
+            // Type badge
+            const badge = document.getElementById('cls-type-badge');
+            badge.textContent = data.predictedType;
+            badge.className   = 'result-type-badge type-' + data.predictedType.toLowerCase().replace('networkworm','networkworm');
+
+            // Parse breakdown into scores + signals sections
+            const lines = data.breakdown.split('\\n');
+            let scoresHTML = '', signalsHTML = '', inScores = false, inSignals = false;
+            lines.forEach(raw => {
+                const line = raw.trim();
+                if (line === 'Scores:')           { inScores = true;  inSignals = false; return; }
+                if (line === 'Matched signals:')  { inScores = false; inSignals = true;  return; }
+                if (!line) return;
+                if (inScores) {
+                    const winner = line.includes('← WINNER');
+                    const clean  = line.replace('← WINNER', '').trim();
+                    const parts  = clean.split(':');
+                    const lbl    = (parts[0] || '').trim();
+                    const val    = parseInt((parts[1] || '0').trim()) || 0;
+                    const pct    = Math.min(100, val * 4);
+                    scoresHTML  += `<div class="score-row ${winner?'score-winner':''}">
+                        <span class="score-name">${lbl}</span>
+                        <div class="score-bar-wrap"><div class="score-bar" style="width:${pct}%"></div></div>
+                        <span class="score-val">${val}${winner?' 🏆':''}</span>
+                    </div>`;
+                }
+                if (inSignals) {
+                    const tag = line.startsWith('[NAME]') ? 'name-tag' :
+                                line.startsWith('[PAYLOAD]') ? 'payload-tag' :
+                                line.startsWith('[C2]') ? 'c2-tag' : '';
+                    signalsHTML += `<div class="signal-row"><span class="signal-tag ${tag}">${line.split(' ')[0]}</span><span class="signal-text">${line.substring(line.indexOf(' ')+1)}</span></div>`;
+                }
+            });
+
+            document.getElementById('cls-scores').innerHTML  = scoresHTML  || '<p class="dim">No scores computed.</p>';
+            document.getElementById('cls-signals').innerHTML = signalsHTML || '<p class="dim">(no signals matched — defaulted to Trojan)</p>';
+
+        } catch(err) {
+            document.getElementById('classify-result').style.display = 'block';
+            document.getElementById('cls-type-badge').textContent = 'ERROR';
+            document.getElementById('cls-scores').innerHTML  = `<p class="dim" style="color:#ff4444">${err.message}</p>`;
+            document.getElementById('cls-signals').innerHTML = '';
+        } finally {
+            btn.textContent = '⚡ Classify';
+            btn.disabled    = false;
+        }
+    }
+    </script>
+</body>
+</html>

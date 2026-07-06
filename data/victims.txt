@@ -1,0 +1,29 @@
+# Target Victim Hostnames
+# One hostname per line. Lines starting with # are ignored.
+# These are used by CampaignManager to simulate infection targets.
+
+workstation-DC01.corp.local
+srv-exchange.mail.internal
+nas-backup.storage.local
+db-prod-01.finance.corp
+web-frontend.dmz.public
+dev-jenkins.ci.internal
+laptop-ceo.executive.corp
+router-edge.network.border
+iot-hvac.facilities.local
+scada-plc-07.ics.plant
+kiosk-lobby.guest.network
+printer-3f.admin.local
+vpn-gateway.remote.access
+erp-sap.business.corp
+cam-parking.security.local
+phone-voip.telecom.internal
+ad-dc02.directory.corp
+mail-relay.smtp.internal
+fw-perimeter.security.edge
+cloud-proxy.saas.bridge
+fileserver-hr.corp.local
+backup-tape.dr.offsite
+pos-terminal-01.retail.local
+mediasrv-nas.media.internal
+radius-auth.wireless.corp
