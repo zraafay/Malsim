@@ -1,31 +1,35 @@
 # Malware Simulation Engine (Malsim)
 
-An educational Object-Oriented Programming (OOP) project built in C++ designed to safely simulate malware behaviors, infection campaigns, and forensic analysis. The project features a modular architecture, supporting both a command-line interface (CLI) and a web-based dashboard for monitoring simulated activities.
+An educational C++ OOP project that simulates malware behaviour, infection campaigns and forensic analysis, with a command-line interface and a web dashboard.
 
 ## Features
 
-* **Modular Malware Core:** Simulates various threat types including Ransomware, Remote Access Trojans (RATs), Viruses, and Worms using OOP principles.
-* **Campaign & Target Management:** Simulates attack campaigns against defined targets using configuration and CSV data files.
-* **Forensic Analysis & Classification:** Includes engine components to analyze and classify simulated malware behavior.
-* **Dual Interfaces:** Provides a standard console executable (`malsim.exe`) and a web-enabled executable (`malsim_web.exe`) with a dedicated frontend.
+- **Malware hierarchy:** virus, worm, network worm, trojan, RAT and ransomware classes, with payload and evasion modules
+- **Campaigns:** simulated targets loaded from CSV and configuration files
+- **Analysis:** forensic analyser and malware classifier
+- **Two interfaces:** console program and web dashboard
 
-## Project Structure
+## Project structure
 
-The repository is organized into the following directory structure:
+| Path | Contents |
+|---|---|
+| `src/`, `include/` | Source and headers: `core/`, `engine/`, `cli/`, `server/` |
+| `frontend/` | Dashboard HTML, CSS and JavaScript |
+| `data/` | Targets, victims and `config.cfg` |
+| `build/` | Executables |
 
-* `OOP_Project_Code/Makefile`: The compilation script for building the executables.
-* `OOP_Project_Code/src/` & `OOP_Project_Code/include/`: Contains the C++ source (`.cpp`) and header (`.h`) files.
-  * `core/`: Defines the simulated entities, including `Ransomware`, `RAT`, `Trojan`, `Virus`, `Worm`, `NetworkWorm`, `Payload`, and `EvasionModule`[cite: 3].
-  * `engine/`: The logic controllers, including `CampaignManager`, `ForensicAnalyzer`, `MalwareClassifier`, and `ConfigParser`[cite: 3].
-  * `cli/`: Contains the `DisplayManager` for handling console output[cite: 3].
-  * `server/`: Contains `WebServerManager` and `httplib` to serve the local dashboard[cite: 3].
-* `OOP_Project_Code/frontend/`: Web assets for the dashboard, including `index.html`, `css/styles.css`, and `js/app.js`[cite: 3].
-* `OOP_Project_Code/data/`: Simulation configuration files, including `campaign_targets.csv`, `config.cfg`, and `victims.txt`[cite: 3].
-* `OOP_Project_Code/build/`: The destination folder for compiled executables (`malsim.exe` and `malsim_web.exe`)[cite: 3].
+## Build and run
 
-## Installation & Compilation
+Requires `g++` with C++17 and `make`.
 
-1. **Clone the repository:**
-   ```bash
-   git clone [https://github.com/yourusername/Malsim-OOP.git](https://github.com/yourusername/Malsim-OOP.git)
-   cd Malsim-OOP/OOP_Project_Code
+```bash
+git clone https://github.com/zraafay/Malsim.git
+cd Malsim
+
+make run        # build and run the console version
+make run-web    # build and run the web dashboard
+```
+
+The dashboard is at http://localhost:8080.
+
+By default the server listens on `0.0.0.0`, so other devices on your network can reach it. To limit it to your own machine, set `server_host=127.0.0.1` in `data/config.cfg`.
